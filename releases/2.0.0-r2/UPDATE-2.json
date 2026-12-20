@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "version": "2.0.0",
+  "revision": "2",
+  "packages": [
+    {
+      "server_sha256": "6ae2aca263ced19f5e92d7d95176767f11ed57ab3a7eb9d4322ab5010b7b781c",
+      "file": "ssl-nexus-2.0.0-2.x86_64.rpm",
+      "format": "rpm",
+      "arch": "x86_64",
+      "platforms": [
+        "rhel:9",
+        "rhel:10",
+        "almalinux:9",
+        "almalinux:10",
+        "rocky:9",
+        "rocky:10",
+        "ol:9",
+        "ol:10",
+        "centos:9",
+        "centos:10"
+      ],
+      "package_version": "1:2.0.0-2",
+      "size": 147726375,
+      "sha256": "669093749645d5302f21f8f10b8887b48d7c6f8edc35b2841ddbd73267d375b0"
+    },
+    {
+      "server_sha256": "6ae2aca263ced19f5e92d7d95176767f11ed57ab3a7eb9d4322ab5010b7b781c",
+      "file": "ssl-nexus_2.0.0-2_amd64.deb",
+      "format": "deb",
+      "arch": "amd64",
+      "platforms": [
+        "debian:12",
+        "debian:13",
+        "ubuntu:22.04",
+        "ubuntu:24.04",
+        "ubuntu:26.04"
+      ],
+      "package_version": "1:2.0.0-2",
+      "size": 115441004,
+      "sha256": "b75f9ea551b61c2babb9305893e433ba9a6d90e775e6f260fa784a7259c298a1"
+    }
+  ]
+}

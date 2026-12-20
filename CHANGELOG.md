@@ -1,3 +1,23 @@
+# SSLNexus Client Server 2.0.0 revision 2
+
+19 December 2026
+
+Manage a pair of controllers, plan operating system updates and check backup access from the same console. Standalone installations retain their local schedules and firewall settings.
+
+**Upgrading from 2.0.0 r1?** Back up the installation and use the signed DEB or RPM. The r1 dashboard can announce r2 but cannot retrieve it from its separate release tag. [Follow the native upgrade guide](https://sslnexus.com/docs/upgrades/#r1-to-r2).
+
+## Changes in r2
+
+- **Controller HA.** Run two active controllers with a third voting host. Review PostgreSQL replication and quorum, request a planned writer switch and inspect HA actions in Operational Audit.
+- **Active-standby recovery.** Use a second controller as a streaming standby. Review replication and file synchronisation before an administrator-led switchover. Settings shows the selected mode once enrolment begins.
+- **System maintenance.** Review the schedule, backup destination, playbook and alerts together. Verify backup access before an update. On an active pair, follow each controller’s progress and see the partner’s pending window and outstanding tasks.
+- **Firewall and email.** Verify network access between enrolled members over IPv4 or IPv6. Review changes before applying them to a partner. Administrators can approve sharing mail settings and use the partner for maintenance alerts when the local SMTP route is unavailable.
+- **Licensing and recovery.** Submit a recovery request from a reinstalled controller. A signed Enterprise installation can check in while retaining its local licence and Client Area connection.
+- **Administration.** Updated Overview, Settings, Internal ACME CA, MSP Clients, Deployment Targets and audit views bring status and actions together. The dashboard and `ssl-nexus --version` show the package revision.
+- **Installation.** Linux packages provide a pinned Ansible runtime. Upgrades verify the running revision and check PostgreSQL readiness. Existing administrators return to sign-in after an upgrade.
+
+**Customer Relay 1.0.2** is available as a separate [Linux or Windows installation](https://sslnexus.com/releases/relay-1.0.2/). It adds Microsoft AD CS over CES HTTPS, Google Trust Services ACME and an updated management console. Upgrading the Client Server leaves customer Relay installations unchanged.
+
 # SSLNexus Client Server 2.0.0 revision 1
 
 - Updated the HTTP server to fix a crash affecting HTTP/1 connections (GO-2026-6859).
