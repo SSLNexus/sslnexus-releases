@@ -1,156 +1,58 @@
-# SSLNexus Client Server 2.0.0 r2
+# SSLNexus Client Server 2.1.0 revision 1
 
-19 December 2026
+Released 1 January 2027
 
-Read the [2.0.0 release notes](https://github.com/SSLNexus/sslnexus-releases/releases/tag/v2.0.0-r2) for version details. The packages include the host maintenance guide in `/usr/share/doc/ssl-nexus/HOST_MAINTENANCE.md`.
+Manage certificates on standalone databases and other services, compare certificates across cloud accounts and discover where certificates are in use. Review the [release notes](https://github.com/SSLNexus/sslnexus-releases/releases/tag/v2.1.0) for changes and upgrade considerations.
 
-SSLNexus is a self-hosted certificate management platform for issuing, deploying, renewing, discovering and managing certificates across Linux, Windows and application environments. Certificate keys and CA credentials remain within customer infrastructure.
+## Choose your download
 
-**Upgrading from 2.0.0 r1?** [Follow the native upgrade steps](#upgrade-from-200-r1-to-r2) before installing.
+Download the [signed 2.1.0 release](https://github.com/SSLNexus/sslnexus-releases/releases/tag/v2.1.0) for the server where you will start the installation. Each installer kit includes its native package.
 
-## Downloads
+| Operating system | Installer kit | Native package |
+| --- | --- | --- |
+| Debian 12 or 13 and Ubuntu 22.04, 24.04 or 26.04, amd64 | `SSLNexus-Installer-1_amd64.tar.gz` | `ssl-nexus_2.1.0-1_amd64.deb` |
+| RHEL, AlmaLinux, Rocky Linux, Oracle Linux or CentOS Stream 9 or 10, x86_64 | `SSLNexus-RPM-Installer-2.1.0-1.tar.gz` | `ssl-nexus-2.1.0-1.x86_64.rpm` |
 
-Download the package for your Linux server from the [2.0.0 release](https://github.com/SSLNexus/sslnexus-releases/releases/tag/v2.0.0-r2).
+Download the matching `.asc` signature for the file you chose. Verify the signature before extracting or installing it. Use a trusted copy of the SSLNexus release key. If this is your first installation, confirm the full fingerprint of `SSLNexus-Release-Signing.asc` through an independent SSLNexus contact before trusting the key.
 
-| Server | Package |
-| --- | --- |
-| Debian 12/13 and Ubuntu 22.04/24.04/26.04, amd64 | `ssl-nexus_2.0.0-2_amd64.deb` |
-| RHEL/AlmaLinux/Rocky/Oracle Linux/CentOS Stream 9/10, x86_64 | `ssl-nexus-2.0.0-2.x86_64.rpm` |
-
-The Client Server runs on Linux and manages supported Windows targets remotely. Releases include checksums, OpenPGP signatures and a CycloneDX software bill of materials. Verify the signing-key fingerprint through a trusted SSLNexus channel before trusting a downloaded key.
-
-## Changes in 2.0.0 revision 2
-
-- **Controller HA.** Run two active controllers with a third voting host. Review PostgreSQL replication and quorum, request a planned writer switch and inspect HA actions in Operational Audit.
-- **Active-standby recovery.** Use a second controller as a streaming standby. Review replication and file synchronisation before an administrator-led switchover. Settings shows the selected mode once enrolment begins.
-- **System maintenance.** Review the schedule, backup destination, playbook and alerts together. Verify backup access before an update. On an active pair, follow each controller’s progress and see the partner’s pending window and outstanding tasks.
-- **Firewall and email.** Verify network access between enrolled members over IPv4 or IPv6. Review changes before applying them to a partner. Administrators can approve sharing mail settings and use the partner for maintenance alerts when the local SMTP route is unavailable.
-- **Licensing and recovery.** Submit a recovery request from a reinstalled controller. A signed Enterprise installation can check in while retaining its local licence and Client Area connection.
-- **Administration.** Updated Overview, Settings, Internal ACME CA, MSP Clients, Deployment Targets and audit views bring status and actions together. The dashboard and `ssl-nexus --version` show the package revision.
-- **Installation.** Linux packages provide a pinned Ansible runtime. Upgrades verify the running revision and check PostgreSQL readiness. Existing administrators return to sign-in after an upgrade.
-
-**Customer Relay 1.0.2** is available as a separate [Linux or Windows installation](https://sslnexus.com/releases/relay-1.0.2/). It adds Microsoft AD CS over CES HTTPS, Google Trust Services ACME and an updated management console. Upgrading the Client Server leaves customer Relay installations unchanged.
-
-## Changes in 2.0.0 revision 1
-
-- Automate certificate issuance, renewal, replacement, deployment and supported revocations through Management API v1 on every licence tier. Limit each access key by estate, target, permission and expiry.
-- Issue and renew Let’s Encrypt certificates, including wildcards, with DNS-01. Connect Cloudflare, Amazon Route 53, OVHcloud, PowerDNS Authoritative, ClouDNS or Infoblox NIOS. Indusface zones can delegate validation by CNAME to a connected zone.
-- Choose when a certificate renews using either the percentage of its lifetime remaining or a fixed number of days before expiry.
-- See which renewal policies may be affected by shorter public certificate lifetimes and how much time each policy allows for recovery.
-- Deploy certificates to PRTG on Windows and use a signed licence file for eligible offline Enterprise installations.
-
-## Upgrade from 2.0.0 r1 to r2
-
-Use the signed native package for this upgrade. The r1 dashboard can show the release notice, but its Prepare upgrade action looks for the package under the original GitHub tag. Retrying it will not install r2.
-
-These steps apply to standalone servers installed from the original r1 DEB on Debian 13 or RPM on AlmaLinux 10. For a source installation or an existing HA pair, follow the procedure for that installation. Do not run a standalone upgrade on one member of a cluster.
-
-Before continuing, check the installed version with `sudo /usr/bin/ssl-nexus-server --version-json`. Confirm version `2.0.0` and revision `1`. Schedule downtime, finish active jobs and take a separate, tested backup. Retain the [original package](https://github.com/SSLNexus/sslnexus-releases/releases/tag/v2.0.0) and any decryption identity separately from the backup.
-
-In a new private directory, download the four files for your package from the [r2 release](https://github.com/SSLNexus/sslnexus-releases/releases/tag/v2.0.0-r2). You need the DEB or RPM, its matching `.asc` signature, `SHA256SUMS-r2` and `SHA256SUMS-r2.asc`. Run only the line for your platform in Bash.
-
-```bash
-# Debian 13
-package=ssl-nexus_2.0.0-2_amd64.deb
-
-# AlmaLinux 10
-package=ssl-nexus-2.0.0-2.x86_64.rpm
-```
-
-In the same shell, verify the signatures and checksum with the key installed by r1.
-
-```bash
-(
-  set -euo pipefail
-  case "$package" in
-    ssl-nexus_2.0.0-2_amd64.deb|ssl-nexus-2.0.0-2.x86_64.rpm) ;;
-    *) echo 'Select the r2 DEB or RPM first.' >&2; exit 1 ;;
-  esac
-  export PATH="/usr/libexec/ssl-nexus/runtime:$PATH"
-  key=/usr/share/ssl-nexus/release-signing.asc
-  expected=74BF4A349C301928FC648E143D8BF961F5457F79
-  export GNUPGHOME
-  GNUPGHOME=$(mktemp -d)
-  trap 'rm -rf -- "$GNUPGHOME"' EXIT
-  actual=$(gpg --batch --with-colons --show-keys "$key" |
-    awk -F: '$1=="pub"{p=1} $1=="fpr" && p{print $10; p=0}')
-  [[ "$actual" == "$expected" ]] || { echo 'Unexpected signing key.' >&2; exit 1; }
-  ring="$GNUPGHOME/release.gpg"
-  gpg --batch --dearmor --output "$ring" "$key"
-  gpg --batch --no-auto-key-retrieve --no-default-keyring --keyring "$ring" --verify SHA256SUMS-r2.asc SHA256SUMS-r2
-  awk -v file="$package" 'NF==2 && $2==file {print $1 "  " file; n++} END{exit n!=1}' SHA256SUMS-r2 |
-    sha256sum --strict --check -
-  gpg --batch --no-auto-key-retrieve --no-default-keyring --keyring "$ring" --verify "$package.asc" "$package"
-  echo "Verified $package"
-)
-```
-
-Continue only if the last line says **Verified** followed by the exact package filename. If verification fails, stop. Keep the installed public key in place.
-
-On Debian 13, review the proposed transaction before accepting.
-
-```bash
-sudo apt-get --no-remove install ./ssl-nexus_2.0.0-2_amd64.deb
-```
-
-On AlmaLinux 10, import the verified installed key and require a signed local RPM.
-
-```bash
-sudo rpmkeys --import /usr/share/ssl-nexus/release-signing.asc &&
-sudo dnf --setopt=localpkg_gpgcheck=1 upgrade ./ssl-nexus-2.0.0-2.x86_64.rpm
-```
-
-After the package manager finishes, run these checks.
-
-```bash
-sudo /usr/bin/ssl-nexus-server --version-json
-curl --noproxy '*' -fsS http://127.0.0.1:8080/api/version
-curl --noproxy '*' -fsS http://127.0.0.1:8080/readyz
-sudo systemctl is-active ssl-nexus.service ssl-nexus-maintenance.service
-sudo nginx -t
-sudo ssl-nexus-admin preflight
-sudo ssl-nexus-admin security verify --json
-```
-
-Confirm that both version checks return `2.0.0` and revision `2`, the PostgreSQL readiness response says `ready`, both services are active and the checks pass. Sign in with your existing account and verify the organisation, licences, certificate inventory, deployment targets and backup settings. Create and verify a new backup.
-
-A native upgrade does not create a dashboard rollback job. If the upgrade fails, preserve the files under `/var/backups/ssl-nexus/package-upgrades/` and check the installed package and running version before retrying. Recovery needs the matching previous package and data. Encrypted archives require the separate decryption identity. Restoring a backup discards later changes.
+`74BF4A349C301928FC648E143D8BF961F5457F79`
 
 ## New installations
 
-Verify the release signatures before installing the package for your platform.
-
-Debian / Ubuntu:
+Prepare a supported Linux server with a stable DNS hostname, a UTF-8 locale and access to its package repositories. Extract the verified installer kit into a new private directory. Run the following command from that directory.
 
 ```bash
-sudo apt install ./ssl-nexus_2.0.0-2_amd64.deb
+sudo env LANG=C.UTF-8 LC_ALL=C.UTF-8 bash ./install.sh
 ```
 
-RHEL-compatible Linux:
+Follow the prompts and protect the temporary setup link. Open it on a trusted management network, create the first administrator and activate the organisation's licence. If you are setting up high availability, start on Controller A and use the enrolment procedure for the other hosts.
 
-Before the first RPM installation, confirm the full fingerprint of `SSLNexus-Release-Signing.asc` through an independently trusted SSLNexus channel: `74BF4A349C301928FC648E143D8BF961F5457F79`. Import only the verified key, verify the native RPM signature, then install with local signature enforcement.
+## Upgrade an existing installation
 
-```bash
-gpg --show-keys --with-fingerprint SSLNexus-Release-Signing.asc
-sudo rpmkeys --import SSLNexus-Release-Signing.asc
-rpmkeys --checksig --verbose ./ssl-nexus-2.0.0-2.x86_64.rpm
-sudo dnf --setopt=localpkg_gpgcheck=1 install ./ssl-nexus-2.0.0-2.x86_64.rpm
-```
+Schedule a maintenance window. Complete any pending backup, restore or maintenance jobs. Keep a verified backup off the server, the previous release and any recovery identity needed to decrypt the backup. Allow extra disk space and time for PostgreSQL to create indexes.
 
-Stop if the fingerprint or signature is not valid. See the installation guide for the automatically verified RPM installer kit.
+| Installation | Where to start |
+| --- | --- |
+| Standalone, installed from a 2.0.0 revision 2 package | In **Operations & health**, select **Prepare upgrade** when 2.1.0 is offered. Review the version, then confirm **Back up and upgrade**. |
+| Active-active, installed from a package | Start on **Controller A**, even if B is the database writer. Use **Prepare HA upgrade** when available or run the verified installer kit for A. Let A coordinate the update of B. |
+| Active-standby, installed from a package | Start the verified installer kit on **active Controller A** after confirming replication and recovery readiness. Follow the instructions to update B, then run the same installer again on A. |
+| Installed from source | Use the source upgrade guide supplied with the target source archive. Keep the existing installation method. |
 
-After installation or upgrade:
+The controllers may use different supported Linux distributions. Choose the kit for A. A delivers the files B needs through the HA procedure. Do not run a separate package transaction on B or install the Client Server on the witness.
 
-```bash
-sudo ssl-nexus-admin preflight
-sudo ssl-nexus-admin security verify --json
-```
+For active-standby, if B is active, complete a planned return to A first. Wait for streaming replication, a fresh checkpoint and a working recovery console on B. Keep the roles unchanged throughout the upgrade.
 
-Confirm **2.0.0 revision 2** in the dashboard. See the [documentation](https://sslnexus.com/docs/) and the [SSLNexus website](https://sslnexus.com) for setup and supported integrations. Installation and upgrade guides are also included with the packages.
+For a standalone system still on **2.0.0 revision 1**, follow the [signed native upgrade instructions for revision 2](https://sslnexus.com/docs/upgrades/#r1-to-r2) first. For an earlier release or a pair with different installation histories, confirm the upgrade path with Support before proceeding.
+
+## After upgrading
+
+Check version **2.1.0 revision 1**, sign in with your existing account and confirm licences, deployment targets, certificates and backup settings. Check both controllers and replication on an HA installation. Take a new backup after the checks pass.
+
+The installed guides are in `/usr/share/doc/ssl-nexus/`. See `INSTALLATION.md` for first access, `APPLICATION_UPGRADES.md` for coordinated upgrades and recovery, and `RELEASE_NOTES_2.1.0.md` for changes. [Online documentation](https://sslnexus.com/docs/) is also available.
 
 ## Security and licensing
 
-Keystore encryption is optional. Automatic unlock supports unattended renewal; protect the server, unlock key and backups separately. SSLNexus uses the Go Cryptographic Module v1.0.0; this module's validation does not constitute a separate FIPS validation of the entire SSLNexus product.
+Keystore encryption is optional. Automatic unlock supports unattended renewal. Protect the server, unlock key and backups separately. SSLNexus uses the Go Cryptographic Module v1.0.0. This module's validation does not constitute a separate FIPS validation of the entire SSLNexus product.
 
 Features depend on the active licence and configured integrations. This repository distributes binary packages and customer documentation.
 
@@ -166,10 +68,4 @@ Attach PNG/JPEG images or UTF-8 TXT, LOG, MD and JSON files. Each message suppor
 
 Follow replies and ticket status in Support and receive email notifications. Sending messages does not deduct support time. Support usage history shows the recorded work and hours used.
 
-Organisation administrators can select **Add diagnostic report**, review the report and confirm its attachment before sending. The report excludes secret files and certificate material; larger logs are omitted. Operators and read-only users cannot generate it. The separate downloadable ZIP diagnostic bundle remains available.
-
-## Application package platform scope
-
-The r2 native packages target Debian 12/13 and Ubuntu 22.04/24.04/26.04 (amd64), plus RHEL, AlmaLinux, Rocky Linux, Oracle Linux and CentOS Stream 9/10 (x86_64). Signed in-product upgrades are limited to the operating-system identifiers included in the signed UPDATE-2.json manifest. EL8 is excluded: the RPM currently requires glibc >= 2.34. Recognition by the source installer alone is not a guarantee that a native package will install. Verify package prerequisites and run production-path qualification on the destination distribution before enabling an upgrade.
-
-Before trusting a new signing key, compare its full fingerprint with an independently trusted copy. Open the official GitHub release repository directly at https://github.com/SSLNexus/sslnexus-releases and check the publisher's signing information. If the fingerprint cannot be independently confirmed there or through an established SSLNexus support contact, stop. Downloading a package, key and matching fingerprint from the same website does not independently authenticate the publisher.
+Organisation administrators can select **Add diagnostic report**, review the report and confirm its attachment before sending. The report excludes secret files and certificate material. Larger logs are omitted. Operators and read-only users cannot generate it. The separate downloadable ZIP diagnostic bundle remains available.

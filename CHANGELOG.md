@@ -1,3 +1,17 @@
+# SSLNexus Client Server 2.1.0 revision 1
+
+1 January 2027
+
+- **Deployment targets.** Manage TLS certificates on standalone MySQL, MariaDB, PostgreSQL and Microsoft SQL Server hosts running Linux or Windows. Added HAProxy, Grafana, Postfix, Dovecot, Remote Desktop, Remote Desktop Gateway, Proxmox VE and standalone VMware ESXi.
+- **Licensing.** The new adaptors are available with Enterprise or an individual application and platform entitlement. Individual access expires at the signed end of term. A successful licence refresh applies paid renewals.
+- **Network services.** Check the live certificate on a different address from the management connection. Kemp LoadMaster can optionally bind the certificate to an SSL virtual service.
+- **Certificate jobs.** New jobs and approvals wake the scheduler. Job outcomes, audit records and notification receipts are saved together.
+- **Cloud certificates.** Compare inventories from AWS Certificate Manager, Azure Key Vault and Google Cloud Certificate Manager. Request renewal for eligible exported AWS private certificates with the required access. Azure and Google connections are read-only.
+- **Deep Discovery.** Compare public certificates from TLS services, Kubernetes ConfigMaps and Java stores against an approved list. Review coverage gaps, certificate replacements and chain changes.
+- **Audit forwarding.** Enable optional recovery of unsent events after a restart or outage. Review events with an uncertain delivery outcome before retrying.
+- **Performance.** Certificate pages and reports retrieve less data. Schedule time and disk space for PostgreSQL to create four new indexes during the first upgrade.
+- **High availability.** For native packages, begin on Controller A. Active-standby requires A to be active with a healthy, synchronised standby. Use the coordinated installer and keep the roles unchanged.
+
 # SSLNexus Client Server 2.0.0 revision 2
 
 19 December 2026
